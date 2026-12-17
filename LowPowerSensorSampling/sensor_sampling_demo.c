@@ -186,7 +186,7 @@ void low_power_sensor_sampling_demo()
         HW_REG32(GPIO5_BASE, 0x00) = 1U << 4;   // clock config start
 
         /* service call to turn on PLL */
-        ret = SERVICES_pll_clkpll_start(se_services_s_handle, 1, INT32_MAX, &service_response);
+        ret = SERVICES_pll_clkpll_start(se_services_s_handle, 1, INT16_MAX, &service_response);
         SERVICES_check_response;
 
         UTIMER_sync();                  // sync barrier: make sure there is no ongoing SPI xfer
@@ -194,19 +194,33 @@ void low_power_sensor_sampling_demo()
         /* switch clocks to PLL */
 #if defined (CORE_M55_HP)
         CGU->PLL_CLK_SEL |= (1U << 16);         // switch RTSS-HP from HFXO to PLL
-        RTSS_HP_CLK=400000000;             // RTSS_HP_CLK is 400M
+        RTSS_HP_CLK=400000000;                  // RTSS_HP_CLK is 400M
 #endif
 #if defined (CORE_M55_HE)
         CGU->PLL_CLK_SEL |= (1U << 20);         // switch RTSS-HE from HFXO to PLL
-        RTSS_HE_CLK=120000000;             // RTSS_HE_CLK is 120M
+        RTSS_HE_CLK=160000000;                  // RTSS_HE_CLK is 160M
 #endif
         CGU->PLL_CLK_SEL |= (1U << 4);          // switch SYSPLL from HFXO to PLL
+#if defined(ENSEMBLE_SOC_E1C) || defined(ENSEMBLE_SOC_GEN2)
+        AON->SYSTOP_CLK_DIV = 0x202;            // HCLK = SYSPLL/4 and PCLK = SYSPLL/4
+#else
         AON->SYSTOP_CLK_DIV = 0x102;            // HCLK = ACLK/2 and PCLK = ACLK/4
+#endif
         HW_REG32(CLKCTL_SYS_BASE, 0x820) = 2;   // ACLK source set to SYSPLL
 
-        SystemAXIClock = 100000000;               // SYST_ACLK is SYSPLL div by 4
-        SystemAHBClock = 50000000;               // SYST_HCLK is ACLK div by 2
-        SystemAPBClock = 25000000;               // SYST_PCLK is ACLK div by 4
+#if defined(ENSEMBLE_SOC_GEN2)
+        SystemAXIClock = 100000000;             // SYST_ACLK is SYSPLL div by 4
+        SystemAHBClock = 100000000;             // SYST_HCLK is SYSPLL div by 4
+        SystemAPBClock = 100000000;             // SYST_PCLK is SYSPLL div by 4
+#elif defined(ENSEMBLE_SOC_E1C)
+        SystemAXIClock = 40000000;              // SYST_ACLK is SYSPLL div by 4
+        SystemAHBClock = 40000000;              // SYST_HCLK is SYSPLL div by 4
+        SystemAPBClock = 40000000;              // SYST_PCLK is SYSPLL div by 4
+#else
+        SystemAXIClock = 100000000;             // SYST_ACLK is SYSPLL div by 4
+        SystemAHBClock = 50000000;              // SYST_HCLK is ACLK div by 2
+        SystemAPBClock = 25000000;              // SYST_PCLK is ACLK div by 4
+#endif
 
         UTIMER_config(GetSystemAXIClock());
         ptrSPI->Control(ARM_SPI_SET_BUS_SPEED, spi_freq);
@@ -229,8 +243,8 @@ void low_power_sensor_sampling_demo()
         HW_REG32(GPIO5_BASE,  0x00) = 1U << 4;  // clock config start
         /* set the clock variables */
         SystemAXIClock = (HFXO_CLK);          // SYST_ACLK is SYSPLL div by 4
-        SystemAHBClock = (HFXO_CLK);          // SYST_HCLK is ACLK div by 1
-        SystemAPBClock = (HFXO_CLK>>1);       // SYST_PCLK is ACLK div by 2
+        SystemAHBClock = (HFXO_CLK);          // SYST_HCLK is ACLK or SYSPLL div by 1
+        SystemAPBClock = (HFXO_CLK>>1);       // SYST_PCLK is ACLK or SYSPLL div by 2
 #if defined (CORE_M55_HP)
         RTSS_HP_CLK=HFXO_CLK;
         CGU->PLL_CLK_SEL &= ~(1U << 16);        // switch RTSS-HP from PLL to HFXO

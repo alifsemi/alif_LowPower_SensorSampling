@@ -21,6 +21,10 @@ solution:
       define:
         - "M55_HE"
         - "CORE_M55_HE"
+      target-set:
+        - set:
+          images:
+            - project-context: LowPowerSensorSampling.debug
 
     - type: E7-HP
       device: Alif Semiconductor::AE722F80F55D5LS:M55_HP
@@ -28,6 +32,10 @@ solution:
       define:
         - "M55_HP"
         - "CORE_M55_HP"
+      target-set:
+        - set:
+          images:
+            - project-context: LowPowerSensorSampling.debug
 
     - type: E1C-HE
       device: Alif Semiconductor::AE1C1F4051920PH:M55_HE
@@ -36,6 +44,10 @@ solution:
         - "M55_HE"
         - "CORE_M55_HE"
         - "ENSEMBLE_SOC_E1C"
+      target-set:
+        - set:
+          images:
+            - project-context: LowPowerSensorSampling.debug
 
     - type: E8-HE
       device: Alif Semiconductor::AE822FA0E5597LS0:M55_HE
@@ -44,6 +56,10 @@ solution:
         - "M55_HE"
         - "CORE_M55_HE"
         - "ENSEMBLE_SOC_GEN2"
+      target-set:
+        - set:
+          images:
+            - project-context: LowPowerSensorSampling.debug
 
     - type: E8-HP
       device: Alif Semiconductor::AE822FA0E5597LS0:M55_HP
@@ -52,6 +68,10 @@ solution:
         - "M55_HP"
         - "CORE_M55_HP"
         - "ENSEMBLE_SOC_GEN2"
+      target-set:
+        - set:
+          images:
+            - project-context: LowPowerSensorSampling.debug
 
   build-types:
     - type: debug
@@ -69,4 +89,3 @@ solution:
 
   projects:
     - project: LowPowerSensorSampling/LowPowerSensorSampling.cproject.yml
-
