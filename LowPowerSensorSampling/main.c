@@ -56,7 +56,7 @@ int main()
     /* refer to the "CGU Registers Guide" in the Ensemble Hardware Reference Manual (HWRM) */
     CGU->OSC_CTRL |= 1U | 1U << 4;      // switch sys_xtal_sel[0] and periph_xtal_sel[4] from HFRC to HFXO
     CGU->PLL_CLK_SEL = 0;               // switch all clocks to non-PLL clock sources
-    CGU->ESCLK_SEL = (3U << 12) | (3U << 8) | (2U << 4) | (3U << 0);
+    CGU->ESCLK_SEL = (3U << 12) | (3U << 8) | (3U << 4) | (3U << 0);
 
     /* refer to the "CLKCTL_SYS Registers Guide" in the Ensemble Hardware Reference Manual (HWRM) */
     HW_REG32(CLKCTL_SYS_BASE, 0x820) = 1;   // ACLK source set to REFCLK
@@ -86,23 +86,21 @@ int main()
      */
     AON->SYSTOP_CLK_DIV = 0x001;
 
+#if !(defined(ENSEMBLE_SOC_E1C) || defined(ENSEMBLE_SOC_GEN2))
     /* MISC_REG1 (0x30)
      * Controls top level HFXO divider (div by 2^X)
      * Note: this does not impact the available HFXOx2 clock that is used by RTSS
      */
     reg_data = HW_REG32(AON_BASE, 0x30);
-#if defined(ENSEMBLE_SOC_E1C) || defined(ENSEMBLE_SOC_GEN2)
-    reg_data &= ~(15U << 17);
-    reg_data |=  (2U << 17);        // div by 4
-#else
     reg_data &= ~(15U << 13);
     reg_data |=  (2U << 13);        // div by 4
-#endif
     HW_REG32(AON_BASE, 0x30) = reg_data;
+#endif
 
     /* Alif Ensemble Development Kit typically uses 38.4MHz HFXO */
 #if defined(ENSEMBLE_SOC_E1C) || defined(ENSEMBLE_SOC_GEN2)
-    HFXO_CLK = 38400000;
+    /* these parts use a crystal doubler */
+    HFXO_CLK = 76800000;
 #else
     HFXO_CLK = 9600000;        // top level HFXO clock 
 #endif
@@ -113,8 +111,8 @@ int main()
     SystemHFOSCClock = current_clk;     // HFOSC clock, used by some peripherals, is either HFRC/2 or HFXO depending on periph_xtal_sel[4]
     SystemREFClock = current_clk;       // SYST_REFCLK, when not using PLL, is either HFRC or HFXO depending on sys_xtal_sel[0]
     SystemAXIClock = current_clk;       // SYST_ACLK is either REFCLK or SYSPLL (only SYSPLL can be divided by 1-32)
-    SystemAHBClock = current_clk>>1;    // SYST_HCLK is ACLK div by 1, 2, or 4
-    SystemAPBClock = current_clk>>2;    // SYST_PCLK is ACLK div by 1, 2, or 4*/
+    SystemAHBClock = current_clk;       // SYST_HCLK is ACLK div by 1, 2, or 4
+    SystemAPBClock = current_clk>>1;    // SYST_PCLK is ACLK div by 1, 2, or 4*/
     RTSS_HE_CLK = current_clk;   // RTSS_HE_CLK is HFRC, HFRC/2, HFXOx2, or HFXO
     RTSS_HP_CLK = current_clk;   // RTSS_HP_CLK is HFRC, HFRC/2, HFXOx2, or HFXO
 

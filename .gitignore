@@ -1,5 +1,8 @@
 out/
 tmp/
-*.yml
-*.cprj
-.clangd
+*.cbuild-idx.yml
+*.clangd
+cmsis.json
+settings.json
+tools-environment.yml
+RTE_Components.h
